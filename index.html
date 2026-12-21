@@ -75,7 +75,12 @@
           <path class="cue-head" d="M5.5 18.5L12 25L18.5 18.5"></path>
         </svg>
       </a>
-      <div class="legend mono"><span class="lg"><i class="dot on"></i>已登錄</span><span class="lg"><i class="dot off"></i>未登錄</span></div>
+      <div class="lang-switch mono" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">TW</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div class="legend mono"><span class="lg"><i class="dot on"></i><span data-i18n="legend.mapped">已登錄</span></span><span class="lg"><i class="dot off"></i><span data-i18n="legend.unmapped">未登錄</span></span></div>
       <div class="coord mono" id="coord">N25.165 · E121.553</div>
     </section>
 
@@ -88,8 +93,8 @@
           <p class="quote-zh serif">「風從來沒有目的，只是流向他該去的地方。」</p>
         </div>
         <div class="about-body">
-          <p class="lede">興趣使然的開發者，與 Agent 一起施展魔法，將想像化為可能。</p>
-          <ul class="chips mono" aria-label="常用技術">
+          <p class="lede" data-i18n="about.lede">興趣使然的開發者，與 Agent 一起施展魔法，將想像化為可能。</p>
+          <ul class="chips mono" id="about-chips" aria-label="常用技術">
             <li>TypeScript</li><li>React</li><li>Python</li><li>Automation</li>
           </ul>
         </div>

@@ -13,12 +13,11 @@
  *   year    年份
  *   status  LIVE / ACTIVE / IDLE（會決定狀態點的顏色）
  *   links   github / demo / 其他外連（沒有的欄位留空字串）
- *   landmark 地標設定：
- *     type   collection-library（收藏圖書館）| signal-tower（訊號塔）| fleet-carrier（艦隊航母）| placeprint-display（地點相片卡展示台）
- *     pos    座標 [x, z]（以沙盤中心為原點，地面為 y=0）
- *     scale  縮放（預設 1）
- *     rotation Y 軸旋轉（弧度，預設 0）
- *     clearance 周圍填充物的淨空半徑（預設 10）
+ *   landmark 沙盤節點設定（統一測繪底座 + 2D 全息符號投影）：
+ *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation
+ *     pos       座標 [x, z]（以沙盤中心為原點，地面為 y=0）
+ *     scale     縮放（預設 1）
+ *     clearance 周圍填充物的淨空半徑（預設 5.5）
  * ============================================================ */
 
 window.PROJECTS = [
@@ -36,9 +35,9 @@ window.PROJECTS = [
       demo: "https://underlotus.github.io/r1999-roster/"
     },
     landmark: {
-      type: "collection-library",
-      pos: [-17, 35],
-      scale: 1
+      icon: "roster",
+      pos: [-13, 44],
+      clearance: 5.5
     }
   },
   {
@@ -55,9 +54,9 @@ window.PROJECTS = [
       demo: "https://bsky.app/profile/r1999-code-kanban.bsky.social"
     },
     landmark: {
-      type: "signal-tower",
-      pos: [4, 50],
-      scale: 1
+      icon: "signal",
+      pos: [5, 52],
+      clearance: 5.5
     }
   },
   {
@@ -74,11 +73,9 @@ window.PROJECTS = [
       demo: "https://underlotus.github.io/r1999-timekeeper-fleet/"
     },
     landmark: {
-      type: "fleet-carrier",
-      pos: [31, 38],
-      scale: 0.7,
-      rotation: -0.18,
-      clearance: 12
+      icon: "fleet",
+      pos: [25, 42],
+      clearance: 5.5
     }
   },
   {
@@ -95,11 +92,47 @@ window.PROJECTS = [
       demo: "https://underlotus.github.io/Placeprint/"
     },
     landmark: {
-      type: "placeprint-display",
-      pos: [-50, 4],
-      scale: 0.7,
-      rotation: Math.PI / 6,
-      clearance: 14
+      icon: "placeprint",
+      pos: [-21, 22],
+      clearance: 5.5
+    }
+  },
+  {
+    id: "PRJ-005",
+    slug: "r1999-rubbing",
+    title: "R1999 Box Rubbing",
+    zh: "《重返未來：1999》角色與心相截圖辨識工具——上傳 Box 截圖自動辨識持有項目，並一鍵匯入 Roster 或 Fleet。",
+    desc: "Reverse: 1999 character & psychube screenshot recognizer and share-link importer.",
+    tags: ["TypeScript", "Vite", "OCR", "GitHub Pages"],
+    year: "2026",
+    status: "LIVE",
+    links: {
+      github: "https://github.com/UnderLotus/r1999-rubbing",
+      demo: "https://underlotus.github.io/r1999-rubbing/"
+    },
+    landmark: {
+      icon: "rubbing",
+      pos: [-2, 26],
+      clearance: 5.5
+    }
+  },
+  {
+    id: "PRJ-006",
+    slug: "endfield-aic",
+    title: "Endfield AIC",
+    zh: "《明日方舟：終末地》輕量 Go 背景自動化工具——支援多帳號每日簽到、自動領取禮包碼與 Discord Webhook 通知。",
+    desc: "Lightweight Go daemon for Arknights: Endfield daily check-in, gift-code redemption, and Discord notifications.",
+    tags: ["Go", "Docker", "Automation"],
+    year: "2026",
+    status: "ACTIVE",
+    links: {
+      github: "https://github.com/UnderLotus/endfield-aic",
+      demo: ""
+    },
+    landmark: {
+      icon: "automation",
+      pos: [18, 26],
+      clearance: 5.5
     }
   }
 ];
@@ -108,7 +141,7 @@ window.PROJECTS = [
  * 登錄進來，把 UNMAPPED.hidden 設為 false，並加入上面的 PROJECTS。 */
 window.UNMAPPED = {
   hidden: false,
-  pos: [-38, 20],
+  pos: [-36, 30],
   label: "UNMAPPED",
   note: "未登錄 · 留白待續"
 };
