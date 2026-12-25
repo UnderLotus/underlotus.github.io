@@ -183,9 +183,11 @@
           '<div class="arc-head mono"><span>' + p.id + ' · PROJECT ENTRY</span><span>' + p.status + '</span></div>' +
           '<h3 class="arc-title">' + p.title + '</h3>' +
           '<p class="arc-slug mono">' + p.slug + '</p>' +
-          '<p class="arc-zh">' + summary + '</p>' +
-          '<ul class="arc-tags">' + p.tags.map(function (tTag) { return "<li>" + tTag + "</li>"; }).join("") + '</ul>' +
-          '<div class="arc-links mono">' + links + '</div>' +
+          '<p class="arc-summary" lang="' + (lang === "en" ? "en" : "zh-Hant") + '">' + summary + '</p>' +
+          '<div class="arc-foot">' +
+            '<ul class="arc-tags">' + p.tags.map(function (tTag) { return "<li>" + tTag + "</li>"; }).join("") + '</ul>' +
+            '<div class="arc-links mono">' + links + '</div>' +
+          '</div>' +
         '</article>';
     });
     grid.innerHTML = html;
@@ -213,14 +215,15 @@
     if (p.links.github) links += '<a href="' + p.links.github + '" target="_blank" rel="noopener">GITHUB ↗</a>';
     if (p.links.demo) links += '<a href="' + p.links.demo + '" target="_blank" rel="noopener">DEMO ↗</a>';
     var primary = (lang === "en") ? p.desc : p.zh;
+    var primaryLang = (lang === "en") ? "en" : "zh-Hant";
     var secondary = (lang === "en") ? p.zh : p.desc;
-    var secondaryClass = (lang === "en") ? "card-desc is-zh" : "card-desc";
+    var secondaryLang = (lang === "en") ? "zh-Hant" : "en";
     inner.innerHTML =
       '<div class="card-head mono"><span>' + p.id + ' · PROJECT ENTRY</span></div>' +
       '<h2 class="card-title" id="card-title">' + p.title + '</h2>' +
       '<p class="card-slug mono">' + p.slug + '</p>' +
-      '<p class="card-zh">' + primary + '</p>' +
-      '<p class="' + secondaryClass + '">' + secondary + '</p>' +
+      '<p class="card-primary" lang="' + primaryLang + '">' + primary + '</p>' +
+      '<p class="card-secondary" lang="' + secondaryLang + '">' + secondary + '</p>' +
       '<ul class="card-tags">' + p.tags.map(function (tTag) { return "<li>" + tTag + "</li>"; }).join("") + '</ul>' +
       '<dl class="card-meta mono">' +
         '<div class="row"><dt>STATUS</dt><dd>' + p.status + '</dd></div>' +

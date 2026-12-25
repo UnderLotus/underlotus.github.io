@@ -14,7 +14,7 @@
  *   status  LIVE / ACTIVE / IDLE（會決定狀態點的顏色）
  *   links   github / demo / 其他外連（沒有的欄位留空字串）
  *   landmark 沙盤節點設定（統一測繪底座 + 2D 全息符號投影）：
- *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation
+ *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot
  *     pos       座標 [x, z]（以沙盤中心為原點，地面為 y=0）
  *     scale     縮放（預設 1）
  *     clearance 周圍填充物的淨空半徑（預設 5.5）
@@ -25,9 +25,9 @@ window.PROJECTS = [
     id: "PRJ-001",
     slug: "r1999-roster",
     title: "R1999 Roster",
-    zh: "《重返未來：1999》的角色收集追蹤器——點擊標記擁有狀態、追蹤共鳴等級、多語言搜尋，並可匯出你的收藏清單。",
-    desc: "A fan-made character collection tracker for Reverse: 1999. Tap to mark owned, track Portray levels, search across languages, and export your roster.",
-    tags: ["React", "TypeScript", "Vite", "GitHub Pages"],
+    zh: "《重返未來：1999》的角色收集追蹤器——點擊標記持有狀態、追蹤塑造等級、多語言搜尋，並以圖片或連結匯出收藏清單。",
+    desc: "Character collection tracker for Reverse: 1999 — mark owned, track Portray levels, search across languages, and share via image or link.",
+    tags: ["React", "TypeScript", "Zustand", "Vite", "GitHub Pages"],
     year: "2026",
     status: "LIVE",
     links: {
@@ -36,7 +36,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "roster",
-      pos: [-13, 44],
+      pos: [-15, 44],
       clearance: 5.5
     }
   },
@@ -44,9 +44,9 @@ window.PROJECTS = [
     id: "PRJ-002",
     slug: "reverse1999-code-bot",
     title: "R1999 Code Bot",
-    zh: "《重返未來：1999》兌換碼監控 bot——自動掃描公開來源、抽取有效兌換碼，並發布到 Bluesky 讓玩家領取。",
-    desc: "A bot that monitors public sources for Reverse: 1999 redemption codes, extracts valid ones, and publishes them to Bluesky.",
-    tags: ["Python", "Docker", "Bluesky API"],
+    zh: "《重返未來：1999》兌換碼監控機器人——自動掃描公開來源、透過 LLM 抽取有效序號並去重後發布到 Bluesky。",
+    desc: "Monitors public Reverse: 1999 code sources, extracts active codes with an LLM, deduplicates in SQLite, and posts to Bluesky.",
+    tags: ["Python", "SQLite", "Docker", "Bluesky API"],
     year: "2026",
     status: "ACTIVE",
     links: {
@@ -55,7 +55,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "signal",
-      pos: [5, 52],
+      pos: [2, 51],
       clearance: 5.5
     }
   },
@@ -64,7 +64,7 @@ window.PROJECTS = [
     slug: "r1999-timekeeper-fleet",
     title: "R1999 Timekeeper Fleet",
     zh: "《重返未來：1999》角色、心相與隊伍配置管理工具——記錄養成狀態、組建隊伍，並透過連結或圖片分享配置。",
-    desc: "A small tool for organizing Reverse: 1999 characters, psychubes, and team configurations.",
+    desc: "Organize Reverse: 1999 characters, psychubes, and team configurations, then share via link or image.",
     tags: ["React", "TypeScript", "Zustand", "Vite", "GitHub Pages"],
     year: "2026",
     status: "LIVE",
@@ -74,7 +74,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "fleet",
-      pos: [25, 42],
+      pos: [20, 46],
       clearance: 5.5
     }
   },
@@ -83,7 +83,7 @@ window.PROJECTS = [
     slug: "placeprint",
     title: "Placeprint",
     zh: "貼上 Google Maps 連結擷取地點資訊，搭配照片製作可調整版面的地點相片卡。",
-    desc: "Turn your photos and favorite places into shareable Placeprints.",
+    desc: "Extract place details from Google Maps links and turn your photos into shareable Placeprints.",
     tags: ["TypeScript", "Vite", "GitHub Pages"],
     year: "2026",
     status: "LIVE",
@@ -93,7 +93,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "placeprint",
-      pos: [-21, 22],
+      pos: [-21, 26],
       clearance: 5.5
     }
   },
@@ -102,8 +102,8 @@ window.PROJECTS = [
     slug: "r1999-rubbing",
     title: "R1999 Box Rubbing",
     zh: "《重返未來：1999》角色與心相截圖辨識工具——上傳 Box 截圖自動辨識持有項目，並一鍵匯入 Roster 或 Fleet。",
-    desc: "Reverse: 1999 character & psychube screenshot recognizer and share-link importer.",
-    tags: ["TypeScript", "Vite", "OCR", "GitHub Pages"],
+    desc: "Screenshot recognizer for Reverse: 1999 characters and psychubes with one-click import to Roster or Fleet.",
+    tags: ["React", "TypeScript", "Vite", "ONNX", "GitHub Pages"],
     year: "2026",
     status: "LIVE",
     links: {
@@ -112,7 +112,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "rubbing",
-      pos: [-2, 26],
+      pos: [-4, 24],
       clearance: 5.5
     }
   },
@@ -131,7 +131,26 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "automation",
-      pos: [18, 26],
+      pos: [14, 23],
+      clearance: 5.5
+    }
+  },
+  {
+    id: "PRJ-007",
+    slug: "rabbitpot",
+    title: "RabbitPot",
+    zh: "區域網路輕量 Go 被動式多誘餌蜜罐——以多個低互動 macvlan 容器模擬常見設備，並推送 Discord／Telegram 告警。",
+    desc: "Lightweight Go passive multi-decoy LAN honeypot with Discord/Telegram alerts.",
+    tags: ["Go", "Docker", "macvlan", "Security"],
+    year: "2026",
+    status: "ACTIVE",
+    links: {
+      github: "https://github.com/UnderLotus/RabbitPot",
+      demo: ""
+    },
+    landmark: {
+      icon: "honeypot",
+      pos: [25, 33],
       clearance: 5.5
     }
   }
@@ -141,7 +160,7 @@ window.PROJECTS = [
  * 登錄進來，把 UNMAPPED.hidden 設為 false，並加入上面的 PROJECTS。 */
 window.UNMAPPED = {
   hidden: false,
-  pos: [-36, 30],
+  pos: [-35, 34],
   label: "UNMAPPED",
   note: "未登錄 · 留白待續"
 };

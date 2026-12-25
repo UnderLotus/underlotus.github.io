@@ -68,9 +68,9 @@
   function applyCameraViewOffset(w, h) {
     if (!w || !h) return;
     if (isNarrow()) {
-      /* 手機上方為 masthead + 雙欄目錄：以投影偏移將環繞中心整體下移至目錄下方可用視區，
+      /* 手機上方為 masthead + 四排雙欄目錄：以投影偏移將環繞中心整體下移至目錄下方可用視區，
          讓 360° 旋轉都不會移進按鈕命中範圍。 */
-      camera.setViewOffset(w, h, 0, -108, w, h);
+      camera.setViewOffset(w, h, 0, -126, w, h);
     } else {
       camera.clearViewOffset();
     }
@@ -78,16 +78,16 @@
 
   function applyCameraFraming() {
     if (isNarrow()) {
-      /* 手機以節點群中心 (2, 2, 36) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
+      /* 手機以節點群中心 (3, 2, 35) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
       camera.fov = 56;
-      camera.position.set(2, 160, 132);
-      controls.target.set(2, 2, 36);
-      controls.maxDistance = 220;
+      camera.position.set(3, 175, 139);
+      controls.target.set(3, 2, 35);
+      controls.maxDistance = 240;
       baseTargetY = 2;
     } else {
       camera.fov = 42;
       camera.position.set(0, 66, 128);
-      controls.target.set(0, 2, 34);
+      controls.target.set(2, 2, 34);
       controls.maxDistance = 150;
       baseTargetY = 2;
     }
@@ -699,6 +699,38 @@
       if (!isEcho) {
         g.beginPath();
         g.moveTo(256, 234); g.lineTo(278, 256); g.lineTo(256, 278); g.lineTo(234, 256);
+        g.closePath();
+        g.fill();
+      }
+
+    } else if (icon === "honeypot") {
+      /* 兔罐蜜罐：切角罐體 + 兩枚幾何兔耳切線 + 中央誘餌告警核心 */
+      g.beginPath();
+      g.moveTo(204, 210); g.lineTo(190, 146); g.lineTo(222, 146); g.lineTo(236, 210);
+      g.moveTo(308, 210); g.lineTo(322, 146); g.lineTo(290, 146); g.lineTo(276, 210);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(176, 210); g.lineTo(336, 210);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(190, 210);
+      g.lineTo(164, 242);
+      g.lineTo(164, 324);
+      g.lineTo(198, 360);
+      g.lineTo(314, 360);
+      g.lineTo(348, 324);
+      g.lineTo(348, 242);
+      g.lineTo(322, 210);
+      g.stroke();
+      g.strokeStyle = accentColor;
+      g.fillStyle = accentColor;
+      g.beginPath();
+      g.moveTo(256, 246); g.lineTo(296, 286); g.lineTo(256, 326); g.lineTo(216, 286);
+      g.closePath();
+      g.stroke();
+      if (!isEcho) {
+        g.beginPath();
+        g.moveTo(256, 268); g.lineTo(274, 286); g.lineTo(256, 304); g.lineTo(238, 286);
         g.closePath();
         g.fill();
       }
