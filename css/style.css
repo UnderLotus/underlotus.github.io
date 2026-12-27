@@ -604,7 +604,7 @@ html[lang="en"] .lede { font-size: 16px; line-height: var(--lh-en); }
     );
   }
 
-  /* 手機 hero：把桌機側欄改成 4×2 雙欄專案選擇器（第 8 格保留 UNMAPPED 維持對稱）。 */
+  /* 手機 hero：把桌機側欄改成 4×2 雙欄專案選擇器（8 個專案剛好填滿）。 */
   .toc {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -632,7 +632,7 @@ html[lang="en"] .lede { font-size: 16px; line-height: var(--lh-en); }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .toc-item[data-id="UNMAPPED"] { opacity: .55; }
+  .toc-item[data-id="UNMAPPED"] { display: none; }
 
   .frame i { width: 14px; height: 14px; }
   .frame .tl, .frame .tr { top: calc(314px + env(safe-area-inset-top)); }

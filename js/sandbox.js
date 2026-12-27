@@ -78,10 +78,10 @@
 
   function applyCameraFraming() {
     if (isNarrow()) {
-      /* 手機以節點群中心 (3, 2, 35) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
+      /* 手機以節點群中心 (1, 2, 35) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
       camera.fov = 56;
-      camera.position.set(3, 175, 139);
-      controls.target.set(3, 2, 35);
+      camera.position.set(1, 175, 139);
+      controls.target.set(1, 2, 35);
       controls.maxDistance = 240;
       baseTargetY = 2;
     } else {
@@ -734,6 +734,46 @@
         g.closePath();
         g.fill();
       }
+
+    } else if (icon === "securitykey") {
+      /* FIDO2 硬體安全金鑰：頂部 USB 接頭 + 切角鑰匙本體 + 電容觸控菱形核心 + 吊飾孔 */
+      /* USB 接頭外框與接點刻線 */
+      g.strokeRect(210, 136, 92, 58);
+      g.beginPath();
+      g.moveTo(238, 158); g.lineTo(238, 176);
+      g.moveTo(274, 158); g.lineTo(274, 176);
+      g.stroke();
+      /* 切角本體 */
+      g.beginPath();
+      g.moveTo(188, 194);
+      g.lineTo(324, 194);
+      g.lineTo(340, 210);
+      g.lineTo(340, 344);
+      g.lineTo(324, 360);
+      g.lineTo(188, 360);
+      g.lineTo(172, 344);
+      g.lineTo(172, 210);
+      g.closePath();
+      g.stroke();
+      /* 觸控感應核心（菱形） */
+      g.strokeStyle = accentColor;
+      g.fillStyle = accentColor;
+      g.beginPath();
+      g.moveTo(256, 224); g.lineTo(298, 266); g.lineTo(256, 308); g.lineTo(214, 266);
+      g.closePath();
+      g.stroke();
+      if (!isEcho) {
+        g.beginPath();
+        g.moveTo(256, 248); g.lineTo(274, 266); g.lineTo(256, 284); g.lineTo(238, 266);
+        g.closePath();
+        g.fill();
+      }
+      /* 底部吊飾孔刻線 */
+      g.strokeStyle = mainColor;
+      g.lineWidth = isEcho ? 6 : 10;
+      g.beginPath();
+      g.moveTo(232, 332); g.lineTo(280, 332);
+      g.stroke();
 
     } else {
       /* 未登錄／預設：虛線空心菱形與十字準星 */

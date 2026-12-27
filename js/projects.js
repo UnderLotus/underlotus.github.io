@@ -14,7 +14,7 @@
  *   status  LIVE / ACTIVE / IDLE（會決定狀態點的顏色）
  *   links   github / demo / 其他外連（沒有的欄位留空字串）
  *   landmark 沙盤節點設定（統一測繪底座 + 2D 全息符號投影）：
- *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot
+ *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot | securitykey
  *     pos       座標 [x, z]（以沙盤中心為原點，地面為 y=0）
  *     scale     縮放（預設 1）
  *     clearance 周圍填充物的淨空半徑（預設 5.5）
@@ -36,7 +36,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "roster",
-      pos: [-15, 44],
+      pos: [-13, 45],
       clearance: 5.5
     }
   },
@@ -93,7 +93,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "placeprint",
-      pos: [-21, 26],
+      pos: [-19, 23],
       clearance: 5.5
     }
   },
@@ -112,7 +112,7 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "rubbing",
-      pos: [-4, 24],
+      pos: [-3, 22],
       clearance: 5.5
     }
   },
@@ -153,6 +153,25 @@ window.PROJECTS = [
       pos: [25, 33],
       clearance: 5.5
     }
+  },
+  {
+    id: "PRJ-008",
+    slug: "bloodkey-rp2350",
+    title: "bloodkey-rp2350",
+    zh: "以實驗性 Blood 語言為 RP2350（RISC-V）實作的 FIDO2／CTAP2 USB 安全金鑰韌體——支援 ClientPIN、Passkey 與形式化驗證。",
+    desc: "Experimental FIDO2/CTAP2 USB security key firmware in Blood 0.0.24 for RP2350 Hazard3 (RISC-V).",
+    tags: ["Blood", "C", "RISC-V", "FIDO2"],
+    year: "2026",
+    status: "ACTIVE",
+    links: {
+      github: "https://github.com/UnderLotus/bloodkey-rp2350",
+      demo: ""
+    },
+    landmark: {
+      icon: "securitykey",
+      pos: [-24, 35],
+      clearance: 5.5
+    }
   }
 ];
 
@@ -160,7 +179,7 @@ window.PROJECTS = [
  * 登錄進來，把 UNMAPPED.hidden 設為 false，並加入上面的 PROJECTS。 */
 window.UNMAPPED = {
   hidden: false,
-  pos: [-35, 34],
+  pos: [-38, 36],
   label: "UNMAPPED",
   note: "未登錄 · 留白待續"
 };
