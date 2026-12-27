@@ -78,10 +78,10 @@
 
   function applyCameraFraming() {
     if (isNarrow()) {
-      /* 手機以節點群中心 (1, 2, 35) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
+      /* 手機以節點群中心 (4, 2, 38) 作為旋轉軸，畫面下移交由 viewOffset 處理。 */
       camera.fov = 56;
-      camera.position.set(1, 175, 139);
-      controls.target.set(1, 2, 35);
+      camera.position.set(4, 188, 150);
+      controls.target.set(4, 2, 38);
       controls.maxDistance = 240;
       baseTargetY = 2;
     } else {
@@ -1088,7 +1088,11 @@
     g.add(glow);
     if (!glowMat) glowMat = localGlowMat;
 
-    /* 4. 垂直光學投影錐（方錐棱鏡）+ 中央校準細軸 */
+    /* 4. 垂直光學投影錐（方錐棱鏡）+ 中央校準細軸（高度隨節點 holoY 對齊） */
+    var holoBaseY = (typeof p.landmark.holoY === "number") ? p.landmark.holoY : 9.0;
+    var beamH = Math.max(2.6, holoBaseY - 5.0);
+    var beamCenterY = 1.95 + beamH / 2;
+
     var beamMat = new THREE.MeshBasicMaterial({
       map: makeBeamTexture(),
       color: 0x2D858E,
@@ -1098,8 +1102,8 @@
       depthWrite: false,
       toneMapped: false
     });
-    var beam = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 0.42, 4.0, 4, 1, true), beamMat);
-    beam.position.y = 3.95;
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 0.42, beamH, 4, 1, true), beamMat);
+    beam.position.y = beamCenterY;
     beam.rotation.y = Math.PI / 4;
     g.add(beam);
 
@@ -1110,8 +1114,8 @@
       depthWrite: false,
       toneMapped: false
     });
-    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 4.0, 6), stemMat);
-    stem.position.y = 3.95;
+    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, beamH, 6), stemMat);
+    stem.position.y = beamCenterY;
     g.add(stem);
 
     /* 5. 柱狀 Billboard 2D 全息符號投影板（淺底冷墨 + 選取深底金 + 視差殘影層） */
@@ -1121,7 +1125,6 @@
     var plateGeo = new THREE.PlaneGeometry(plateSize, plateSize);
 
     var holoGroup = new THREE.Group();
-    var holoBaseY = 9.0;
     holoGroup.position.set(0, holoBaseY, 0);
 
     var echoMat = new THREE.MeshBasicMaterial({
@@ -1171,12 +1174,13 @@
       depthWrite: false,
       colorWrite: false
     });
-    var hitBox = new THREE.Mesh(new THREE.BoxGeometry(6.6, 13.0, 6.6), hitMat);
-    hitBox.position.y = 6.5;
+    var hitBoxH = holoBaseY + 4.0;
+    var hitBox = new THREE.Mesh(new THREE.BoxGeometry(6.6, hitBoxH, 6.6), hitMat);
+    hitBox.position.y = hitBoxH / 2;
     hitBox.userData.hitTarget = true;
     g.add(hitBox);
 
-    var labelBaseY = 15.6;
+    var labelBaseY = holoBaseY + 7.2;
     var L = registerLandmark(p, g, {
       baseY: bh,
       plinthMats: plinth.mats,

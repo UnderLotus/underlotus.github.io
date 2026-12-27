@@ -16,6 +16,7 @@
  *   landmark 沙盤節點設定（統一測繪底座 + 2D 全息符號投影）：
  *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot | securitykey
  *     pos       座標 [x, z]（以沙盤中心為原點，地面為 y=0）
+ *     holoY     全息板中心懸浮高度（預設 9.0，可微調錯落層次）
  *     scale     縮放（預設 1）
  *     clearance 周圍填充物的淨空半徑（預設 5.5）
  * ============================================================ */
@@ -36,7 +37,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "roster",
-      pos: [-13, 45],
+      pos: [-17, 48],
+      holoY: 8.3,
       clearance: 5.5
     }
   },
@@ -55,7 +57,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "signal",
-      pos: [2, 51],
+      pos: [6, 54],
+      holoY: 9.7,
       clearance: 5.5
     }
   },
@@ -74,7 +77,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "fleet",
-      pos: [20, 46],
+      pos: [21, 41],
+      holoY: 8.5,
       clearance: 5.5
     }
   },
@@ -93,7 +97,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "placeprint",
-      pos: [-19, 23],
+      pos: [-13, 22],
+      holoY: 9.4,
       clearance: 5.5
     }
   },
@@ -112,7 +117,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "rubbing",
-      pos: [-3, 22],
+      pos: [4, 32],
+      holoY: 8.3,
       clearance: 5.5
     }
   },
@@ -131,7 +137,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "automation",
-      pos: [14, 23],
+      pos: [20, 26],
+      holoY: 9.9,
       clearance: 5.5
     }
   },
@@ -150,14 +157,15 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "honeypot",
-      pos: [25, 33],
+      pos: [29, 52],
+      holoY: 9.1,
       clearance: 5.5
     }
   },
   {
     id: "PRJ-008",
     slug: "bloodkey-rp2350",
-    title: "bloodkey-rp2350",
+    title: "Bloodkey-rp2350",
     zh: "以實驗性 Blood 語言為 RP2350（RISC-V）實作的 FIDO2／CTAP2 USB 安全金鑰韌體——支援 ClientPIN、Passkey 與形式化驗證。",
     desc: "Experimental FIDO2/CTAP2 USB security key firmware in Blood 0.0.24 for RP2350 Hazard3 (RISC-V).",
     tags: ["Blood", "C", "RISC-V", "FIDO2"],
@@ -169,7 +177,8 @@ window.PROJECTS = [
     },
     landmark: {
       icon: "securitykey",
-      pos: [-24, 35],
+      pos: [-21, 33],
+      holoY: 8.9,
       clearance: 5.5
     }
   }
@@ -179,7 +188,7 @@ window.PROJECTS = [
  * 登錄進來，把 UNMAPPED.hidden 設為 false，並加入上面的 PROJECTS。 */
 window.UNMAPPED = {
   hidden: false,
-  pos: [-38, 36],
+  pos: [-29, 58],
   label: "UNMAPPED",
   note: "未登錄 · 留白待續"
 };
