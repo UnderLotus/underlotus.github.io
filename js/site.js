@@ -9,14 +9,21 @@
   var UNMAPPED = window.UNMAPPED || { hidden: true };
   var SITE = window.SITE || {};
 
+  var SUBLEVEL = window.SUBLEVEL || { sealed: [] };
+  var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var LANG_KEY = "underlotus:lang";
   var COPY = {
     zh: {
       htmlLang: "zh-Hant",
       "legend.mapped": "已登錄",
-      "legend.unmapped": "未登錄",
+      "legend.sublevel": "地下",
       "about.lede": "興趣使然的開發者，與 Agent 一起施展魔法，將想像化為可能。",
+      "sublevel.hint": "拖曳環視 · WASD 或點擊地板移動",
       unmappedTag: "未登錄",
+      sublevelTag: "地下",
+      sublevelAria: "進入 B1 地下",
+      surfaceLabel: "↑ 地表",
+      surfaceAria: "返回地表白色沙盤",
       sceneAria: "專案沙盤：白色模型數位地景",
       tocAria: "專案目錄",
       scrollCueAria: "前往 About 區段",
@@ -30,9 +37,14 @@
     en: {
       htmlLang: "en",
       "legend.mapped": "MAPPED",
-      "legend.unmapped": "UNMAPPED",
+      "legend.sublevel": "SUBLEVEL",
       "about.lede": "A hobbyist developer crafting magic with agents, turning imagination into reality.",
+      "sublevel.hint": "Drag to look · WASD or tap floor to move",
       unmappedTag: "OPEN SLOT",
+      sublevelTag: "SUBLEVEL",
+      sublevelAria: "Descend to sublevel B1",
+      surfaceLabel: "↑ SURFACE",
+      surfaceAria: "Return to surface diorama",
       sceneAria: "Project diorama: white-sand digital terrain",
       tocAria: "Project index",
       scrollCueAria: "Jump to About section",
@@ -61,8 +73,16 @@
   }
 
   var lang = loadInitialLang();
+  var currentLayer = "surface";
+  var transitioning = false;
   var currentId = null;
   var returnFocus = null;
+
+  function layerProjects(layer) {
+    return PROJECTS.filter(function (p) {
+      return (p.layer || "surface") === layer;
+    });
+  }
 
   function t(key) {
     var dict = COPY[lang] || COPY.zh;
@@ -115,6 +135,8 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
+    updateLayerSwitchLabel();
+    buildToc();
     buildArchive();
     if (currentId) {
       var openProj = PROJECTS.find(function (x) { return x.id === currentId; });
@@ -139,12 +161,96 @@
     return (status === "LIVE" || status === "ACTIVE") ? "on" : "off";
   }
 
+  function updateLayerSwitchLabel() {
+    var btn = document.getElementById("layer-switch");
+    if (!btn) return;
+    if (currentLayer === "sublevel") {
+      btn.textContent = t("surfaceLabel");
+      btn.setAttribute("aria-label", t("surfaceAria"));
+    } else {
+      btn.textContent = "B1 ↓";
+      btn.setAttribute("aria-label", t("sublevelAria"));
+    }
+  }
+
+  function setLayerInstant(nextLayer, openId) {
+    currentLayer = nextLayer;
+    var inSub = (nextLayer === "sublevel");
+    document.body.classList.toggle("in-sublevel", inSub);
+
+    var surfEl = document.getElementById("scene");
+    var subEl = document.getElementById("sublevel-scene");
+    var subHud = document.getElementById("sublevel-hud");
+    var legendEl = document.querySelector(".legend");
+    var mastEl = document.getElementById("masthead-layer");
+
+    if (surfEl) surfEl.hidden = inSub;
+    if (subEl) subEl.hidden = !inSub;
+    if (subHud) subHud.hidden = !inSub;
+    if (legendEl) legendEl.hidden = inSub;
+    if (mastEl) mastEl.textContent = inSub ? "SUBLEVEL / B1" : "DIORAMA";
+
+    updateLayerSwitchLabel();
+    buildToc();
+    buildArchive();
+
+    if (inSub) {
+      if (window.SURFACE_CTRL) window.SURFACE_CTRL.pause();
+      if (window.SUBLEVEL_CTRL) window.SUBLEVEL_CTRL.enter(openId || null);
+    } else {
+      if (window.SUBLEVEL_CTRL) window.SUBLEVEL_CTRL.leave();
+      if (window.SURFACE_CTRL) window.SURFACE_CTRL.resume();
+    }
+  }
+
+  function switchLayer(nextLayer, openId) {
+    if (transitioning || (nextLayer === currentLayer && !openId)) return;
+    if (nextLayer === currentLayer && openId) {
+      openById(openId);
+      return;
+    }
+    closeCard();
+    var curtain = document.getElementById("descent");
+    var readout = document.getElementById("descent-readout");
+    var targetHash = nextLayer === "sublevel"
+      ? (openId ? "#sublevel/" + openId : "#sublevel")
+      : (location.pathname + location.search);
+
+    if (!curtain || RM) {
+      setLayerInstant(nextLayer, openId);
+      if (history.replaceState) history.replaceState(null, "", targetHash);
+      if (openId) openCard(openId);
+      return;
+    }
+
+    transitioning = true;
+    if (readout) {
+      readout.textContent = nextLayer === "sublevel"
+        ? "DESCENT // B1 · NO MAP DATA"
+        : "ASCENT // SURFACE · DIORAMA";
+    }
+    curtain.classList.remove("is-up");
+    curtain.classList.toggle("is-ascent", nextLayer === "surface");
+    curtain.classList.add("active");
+
+    setTimeout(function () {
+      setLayerInstant(nextLayer, openId);
+      if (history.replaceState) history.replaceState(null, "", targetHash);
+      if (openId) openCard(openId);
+      setTimeout(function () {
+        curtain.classList.remove("active");
+        transitioning = false;
+      }, 220);
+    }, 340);
+  }
+
   /* ---------- TOC 目錄 ---------- */
   function buildToc() {
     var toc = document.getElementById("toc");
     if (!toc) return;
+    var list = layerProjects(currentLayer);
     var html = "";
-    PROJECTS.forEach(function (p) {
+    list.forEach(function (p) {
       html +=
         '<button class="toc-item" data-id="' + p.id + '">' +
           '<i class="dot ' + statusClass(p.status) + '"></i>' +
@@ -152,18 +258,29 @@
           '<span class="toc-name">' + p.slug.toUpperCase() + '</span>' +
         '</button>';
     });
-    if (!UNMAPPED.hidden) {
+    if (currentLayer === "sublevel") {
+      (SUBLEVEL.sealed || []).forEach(function (s) {
+        html +=
+          '<button class="toc-item is-sealed" data-id="' + s.id + '" disabled>' +
+            '<i class="dot off"></i>' +
+            '<span class="idx">' + s.id + '</span>' +
+            '<span class="toc-name">' + s.name + '</span>' +
+          '</button>';
+      });
+    } else {
       html +=
-        '<button class="toc-item" data-id="UNMAPPED" disabled>' +
-          '<i class="dot off"></i>' +
-          '<span class="idx">--</span>' +
-          '<span class="toc-name">UNMAPPED</span>' +
+        '<button class="toc-item toc-sublevel" data-id="SUBLEVEL">' +
+          '<i class="dot hatch"></i>' +
+          '<span class="idx">B1 ↓</span>' +
+          '<span class="toc-name">' + t("sublevelTag") + '</span>' +
         '</button>';
     }
     toc.innerHTML = html;
-    toc.querySelectorAll(".toc-item").forEach(function (btn) {
+    toc.querySelectorAll(".toc-item:not(:disabled)").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openById(btn.getAttribute("data-id"));
+        var id = btn.getAttribute("data-id");
+        if (id === "SUBLEVEL") switchLayer("sublevel", null);
+        else openById(id);
       });
     });
   }
@@ -173,14 +290,15 @@
     var grid = document.getElementById("archive-grid");
     if (!grid) return;
     var html = "";
-    PROJECTS.forEach(function (p) {
+    layerProjects(currentLayer).forEach(function (p) {
       var links = "";
       if (p.links.github) links += '<a href="' + p.links.github + '" target="_blank" rel="noopener">GITHUB ↗</a>';
       if (p.links.demo) links += '<a href="' + p.links.demo + '" target="_blank" rel="noopener">DEMO ↗</a>';
       var summary = (lang === "en") ? p.desc : p.zh;
+      var entryLabel = currentLayer === "sublevel" ? (p.sector || "B1 · SUBLEVEL") : "PROJECT ENTRY";
       html +=
         '<article class="arc-card">' +
-          '<div class="arc-head mono"><span>' + p.id + ' · PROJECT ENTRY</span><span>' + p.status + '</span></div>' +
+          '<div class="arc-head mono"><span>' + p.id + ' · ' + entryLabel + '</span><span>' + p.status + '</span></div>' +
           '<h3 class="arc-title">' + p.title + '</h3>' +
           '<p class="arc-slug mono">' + p.slug + '</p>' +
           '<p class="arc-summary" lang="' + (lang === "en" ? "en" : "zh-Hant") + '">' + summary + '</p>' +
@@ -261,7 +379,7 @@
       if (close) close.focus({ preventScroll: true });
     });
     if (history.replaceState) {
-      history.replaceState(null, "", "#" + id);
+      history.replaceState(null, "", (p.layer === "sublevel" ? "#sublevel/" : "#") + id);
     }
   }
 
@@ -279,7 +397,7 @@
     setTocActive(null);
     bus("site:close");
     if (history.replaceState && location.hash) {
-      history.replaceState(null, "", location.pathname + location.search);
+      history.replaceState(null, "", currentLayer === "sublevel" ? "#sublevel" : (location.pathname + location.search));
     }
     if (returnFocus && typeof returnFocus.focus === "function") {
       returnFocus.focus({ preventScroll: true });
@@ -287,19 +405,40 @@
     returnFocus = null;
   }
 
-  /* 開啟一個地標（TOC／deep link 共用）：開卡 + 通知沙盤 */
+  /* 開啟一個地標（TOC／deep link 共用）：開卡 + 通知對應層 */
   function openById(id) {
     if (id === "UNMAPPED") return;
+    var p = PROJECTS.find(function (x) { return x.id === id; });
+    if (!p) return;
+    if ((p.layer || "surface") !== currentLayer) {
+      switchLayer(p.layer || "surface", id);
+      return;
+    }
     openCard(id);
-    bus("site:open", { id: id });
+    if (currentLayer === "sublevel") {
+      if (window.SUBLEVEL_CTRL) window.SUBLEVEL_CTRL.focus(id);
+    } else {
+      bus("site:open", { id: id });
+    }
   }
 
   /* ---------- 事件接線 ---------- */
-  /* 沙盤點擊地標 → 開卡；點空白 → 關卡 */
   document.addEventListener("sandbox:select", function (e) {
     openCard(e.detail.id);
   });
   document.addEventListener("sandbox:close", closeCard);
+  document.addEventListener("sandbox:descend", function () {
+    switchLayer("sublevel", null);
+  });
+  document.addEventListener("sublevel:ascend", function () {
+    switchLayer("surface", null);
+  });
+  var layerBtn = document.getElementById("layer-switch");
+  if (layerBtn) {
+    layerBtn.addEventListener("click", function () {
+      switchLayer(currentLayer === "sublevel" ? "surface" : "sublevel", null);
+    });
+  }
   var backdrop = document.getElementById("card-backdrop");
   if (backdrop) backdrop.addEventListener("click", closeCard);
   var closeButton = document.querySelector("#card > .card-close");
@@ -309,12 +448,23 @@
     if (e.key === "Escape") closeCard();
   });
 
-  /* deep link：#PRJ-XXX */
+  /* deep link：#PRJ-XXX | #sublevel | #sublevel/EXP-XXX */
   function readHash() {
-    var h = location.hash.replace("#", "");
-    if (h && PROJECTS.some(function (p) { return p.id === h; })) {
-      openById(h);
+    var h = location.hash.replace(/^#/, "");
+    if (!h) return;
+    if (h === "sublevel") {
+      setLayerInstant("sublevel", null);
+      return;
     }
+    if (h.indexOf("sublevel/") === 0) {
+      var sid = h.slice("sublevel/".length);
+      var sp = PROJECTS.find(function (p) { return p.id === sid && p.layer === "sublevel"; });
+      setLayerInstant("sublevel", sp ? sid : null);
+      if (sp) openCard(sid);
+      return;
+    }
+    var found = PROJECTS.find(function (p) { return p.id === h; });
+    if (found) openById(found.id);
   }
   window.addEventListener("hashchange", readHash);
 

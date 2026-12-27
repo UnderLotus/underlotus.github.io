@@ -9,7 +9,10 @@
 
   var PROJECTS = window.PROJECTS || [];
   var UNMAPPED = window.UNMAPPED || { hidden: true };
+  var SUBLEVEL = window.SUBLEVEL || null;
   var I18N = window.SITE_I18N || null;
+  var surfacePaused = false;
+  var hatchTagNameEl = null;
 
   function tr(key, fallback) {
     return (I18N && I18N.t) ? I18N.t(key) : fallback;
@@ -926,6 +929,9 @@
     return tex;
   }
 
+  /* 供地下室 sublevel.js 共用同一套幾何圖示 */
+  window.SITE_GLYPHS = { drawGlyph: drawGlyph };
+
   /* 統一 voxel 測繪基座（6×3×6 切角階梯台 + 內凹發射井） */
   function buildPlinthModel(dormant) {
     var mats = dormant
@@ -1252,6 +1258,93 @@
     scene.add(g);
   }
 
+  /* ---- 地下室入口 B1：下沉式暗石板豎井階梯 + 微光琥珀刻線 ---- */
+  function buildSublevelHatch() {
+    if (!SUBLEVEL || !SUBLEVEL.hatchPos) return;
+    var hx = SUBLEVEL.hatchPos[0], hz = SUBLEVEL.hatchPos[1];
+    var hh = Terrain.ready() ? Terrain.height(hx, hz) : 0;
+    var g = new THREE.Group();
+    g.position.set(hx, hh, hz);
+
+    var mats = [
+      vxMat(0xAEB6B2), /* 0 外框水泥圍堰 */
+      vxMat(0x6D7572), /* 1 深石板台階 */
+      vxMat(0x2B2D2C)  /* 2 井內陰影 */
+    ];
+    var b = [
+      /* 外框圍堰（開口朝向 +Z 方便閱讀） */
+      [-3, 0, -3, 6, 1, 1, 0],
+      [-3, 0, -2, 1, 1, 5, 0],
+      [2, 0, -2, 1, 1, 5, 0],
+      [-3, 1, -3, 6, 1, 1, 0],
+      /* 階梯往下沉入深處 */
+      [-2, 0, -2, 4, 1, 1, 2],
+      [-2, 0, -1, 4, 1, 1, 2],
+      [-2, 0, 0, 4, 1, 1, 1],
+      [-2, 0, 1, 4, 1, 1, 1],
+      [-2, 0, 2, 4, 1, 1, 0]
+    ];
+    var model = voxelModel(b, mats);
+    model.traverse(function (o) {
+      if (o.isMesh) {
+        o.userData.landmarkId = "SUBLEVEL";
+        interactiveMeshes.push(o);
+      }
+    });
+    g.add(model);
+
+    /* 微弱琥珀警示條（提示這是可互動入口） */
+    var barMat = new THREE.MeshBasicMaterial({ color: 0xD4B23E, toneMapped: false });
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(BLOCK * 2.2, BLOCK * 0.25, BLOCK * 0.25), barMat);
+    bar.position.set(0, BLOCK * 2.1, -BLOCK * 2.4);
+    g.add(bar);
+
+    /* 井內暗底覆片 */
+    var voidMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(BLOCK * 4, BLOCK * 2.6),
+      new THREE.MeshBasicMaterial({ color: 0x11120E })
+    );
+    voidMesh.rotation.x = -Math.PI / 2;
+    voidMesh.position.set(0, BLOCK * 0.96, -BLOCK * 0.8);
+    voidMesh.userData.landmarkId = "SUBLEVEL";
+    interactiveMeshes.push(voidMesh);
+    g.add(voidMesh);
+
+    /* 透明擴大命中區 */
+    var hitBox = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 5.2, 5.2),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+    );
+    hitBox.position.y = 2.6;
+    hitBox.userData.landmarkId = "SUBLEVEL";
+    interactiveMeshes.push(hitBox);
+    g.add(hitBox);
+
+    var el = document.createElement("div");
+    el.className = "tag hatch";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", tr("sublevelAria", "進入 B1 地下"));
+    el.innerHTML = '<span class="tag-id">B1 ↓</span><span class="tag-name">' + tr("sublevelTag", "地下") + "</span>";
+    hatchTagNameEl = el.querySelector(".tag-name");
+    function enterSublevel() {
+      document.dispatchEvent(new CustomEvent("sandbox:descend"));
+    }
+    el.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      enterSublevel();
+    });
+    el.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      enterSublevel();
+    });
+    var lab = new THREE.CSS2DObject(el);
+    lab.position.set(0, 6.2, 0);
+    g.add(lab);
+    scene.add(g);
+  }
+
   /* ================= 填充：沙丘樹、岩堆、小屋 ================= */
   /* seeded RNG：每次載入畫面一致 */
   function mulberry32(a) {
@@ -1333,10 +1426,14 @@
     /* 各節點可自訂淨空半徑（統一測繪底座僅需 5.5 單位，讓地景呼吸）。 */
     function clearOfLandmarks(x, z, padding) {
       for (var i = 0; i < PROJECTS.length; i++) {
+        if (PROJECTS[i].layer === "sublevel") continue;
         var lp = PROJECTS[i].landmark;
-        if (!lp) continue;
+        if (!lp || !lp.pos) continue;
         var clearance = (lp.clearance || 5.5) + (padding || 0);
         if (Math.hypot(x - lp.pos[0], z - lp.pos[1]) < clearance) return false;
+      }
+      if (SUBLEVEL && SUBLEVEL.hatchPos) {
+        if (Math.hypot(x - SUBLEVEL.hatchPos[0], z - SUBLEVEL.hatchPos[1]) < (SUBLEVEL.clearance || 6.0) + (padding || 0)) return false;
       }
       return true;
     }
@@ -1728,7 +1825,9 @@
     if (moved > 6) return;
     updateCursorGround(e);   /* tap 不一定觸發 pointermove：以實際放開位置重新投影 */
     var id = hitTest(e);
-    if (id) {
+    if (id === "SUBLEVEL") {
+      document.dispatchEvent(new CustomEvent("sandbox:descend"));
+    } else if (id) {
       select(id);
       document.dispatchEvent(new CustomEvent("sandbox:select", { detail: { id: id } }));
     } else {
@@ -1742,6 +1841,10 @@
   document.addEventListener("site:close", deselect);
   document.addEventListener("site:lang", function () {
     if (unmappedTagNameEl) unmappedTagNameEl.textContent = tr("unmappedTag", "未登錄");
+    if (hatchTagNameEl) {
+      hatchTagNameEl.textContent = tr("sublevelTag", "地下");
+      hatchTagNameEl.parentNode.setAttribute("aria-label", tr("sublevelAria", "進入 B1 地下"));
+    }
     if (fallbackTextEl) fallbackTextEl.textContent = tr("fallback", "沙盤需要 WebGL — 請換個瀏覽器，或往下捲動檢視 PROJECT 專案清單。");
     var openAria = tr("openProjectAria", null);
     landmarks.forEach(function (L) {
@@ -1780,7 +1883,7 @@
   function animate() {
     requestAnimationFrame(animate);
     var nowMs = performance.now();
-    if (!sceneVisible || document.hidden) {
+    if (surfacePaused || !sceneVisible || document.hidden) {
       clock.getDelta();
       return;
     }
@@ -1939,11 +2042,17 @@
           buildSand();
           reportBoot(82, "ASSEMBLING LANDMARKS");
           buildUnmapped();
+          buildSublevelHatch();
           PROJECTS.forEach(function (p, idx) {
-            if (!p.landmark) return;
+            if (!p.landmark || p.layer === "sublevel" || !p.landmark.pos) return;
             buildHoloMarker(p, idx);
           });
           buildFiller();
+          window.SURFACE_CTRL = {
+            pause: function () { surfacePaused = true; },
+            resume: function () { surfacePaused = false; lastInteraction = performance.now(); },
+            isActive: function () { return !surfacePaused; }
+          };
           reportBoot(96, "CALIBRATING VIEW");
           animate();
           document.dispatchEvent(new CustomEvent("sandbox:ready"));

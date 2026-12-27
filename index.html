@@ -59,11 +59,13 @@
   <main>
     <section id="sandbox" class="sandbox">
       <div id="scene" class="scene" aria-label="專案沙盤：白色模型數位地景"></div>
+      <div id="sublevel-scene" class="sublevel-scene" aria-label="B1 地下室後室迷宮" hidden></div>
+      <div class="sublevel-grain" aria-hidden="true"></div>
       <div class="frame"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
 
       <!-- 沙盤上的身分（隨捲動離開） -->
       <div class="masthead">
-        <p class="mini mono"><span>SITE/01</span><i aria-hidden="true"></i><span>DIORAMA</span></p>
+        <p class="mini mono"><span>SITE/01</span><i aria-hidden="true"></i><span id="masthead-layer">DIORAMA</span></p>
         <h1 class="wordmark">underlotus</h1>
         <p class="role mono"><span>AGENTIC CODER</span><i class="sep" aria-hidden="true"></i><span>TAIWAN</span></p>
       </div>
@@ -75,14 +77,27 @@
           <path class="cue-head" d="M5.5 18.5L12 25L18.5 18.5"></path>
         </svg>
       </a>
-      <div class="lang-switch mono" id="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">TW</button>
-        <span class="lang-sep" aria-hidden="true">/</span>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      <div class="hud-left mono">
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">TW</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <span class="hud-sep" aria-hidden="true">·</span>
+        <button type="button" class="layer-switch" id="layer-switch" aria-label="切換至 B1 地下室">B1 ↓</button>
       </div>
-      <div class="legend mono"><span class="lg"><i class="dot on"></i><span data-i18n="legend.mapped">已登錄</span></span><span class="lg"><i class="dot off"></i><span data-i18n="legend.unmapped">未登錄</span></span></div>
+      <div class="legend mono"><span class="lg"><i class="dot on"></i><span data-i18n="legend.mapped">已登錄</span></span><span class="lg"><i class="dot hatch"></i><span data-i18n="legend.sublevel">地下</span></span></div>
+      <div class="sublevel-hud mono" id="sublevel-hud" hidden>
+        <p class="sublevel-hint" data-i18n="sublevel.hint">拖曳環視 · WASD 或點擊地板移動</p>
+        <canvas id="sublevel-map" width="136" height="136" aria-label="B1 地下室簡圖"></canvas>
+      </div>
       <div class="coord mono" id="coord">N25.165 · E121.553</div>
     </section>
+
+    <!-- 垂直下潛／上浮轉場幕 -->
+    <div class="descent" id="descent" aria-hidden="true">
+      <div class="descent-readout mono" id="descent-readout">DESCENT // B1 · SUBLEVEL</div>
+    </div>
 
     <!-- ============ ABOUT ============ -->
     <section id="about" class="section about">
@@ -140,5 +155,6 @@
 <script src="js/terrain.js"></script>
 <script src="js/site.js"></script>
 <script src="js/sandbox.js"></script>
+<script src="js/sublevel.js"></script>
 </body>
 </html>
