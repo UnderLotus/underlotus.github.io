@@ -738,6 +738,46 @@
         g.fill();
       }
 
+    } else if (icon === "bridge") {
+      /* 郵件橋接器：雙塔懸索橋架構 + 中央 V 形信封懸索 + 中子核心菱形 */
+      g.lineWidth = isEcho ? 8 : 14;
+      g.beginPath();
+      g.moveTo(186, 184); g.lineTo(148, 290);
+      g.moveTo(326, 184); g.lineTo(364, 290);
+      g.stroke();
+
+      /* 中央懸索 V（收進雙塔內緣） */
+      g.save();
+      g.strokeStyle = accentColor;
+      g.lineWidth = isEcho ? 9 : 15;
+      g.lineCap = "butt";
+      g.beginPath();
+      g.moveTo(186, 180); g.lineTo(256, 250); g.lineTo(326, 180);
+      g.stroke();
+      g.restore();
+
+      /* 雙塔、橋面與下通道基準線 */
+      g.strokeStyle = mainColor;
+      g.lineWidth = isEcho ? 9 : 15;
+      g.beginPath();
+      g.moveTo(186, 154); g.lineTo(186, 354);
+      g.moveTo(326, 154); g.lineTo(326, 354);
+      g.moveTo(138, 294); g.lineTo(374, 294);
+      g.stroke();
+      g.lineWidth = isEcho ? 7 : 12;
+      g.beginPath();
+      g.moveTo(224, 344); g.lineTo(288, 344);
+      g.stroke();
+
+      /* 中央中子／中繼核心 */
+      g.fillStyle = accentColor;
+      g.strokeStyle = accentColor;
+      g.lineWidth = isEcho ? 8 : 14;
+      g.beginPath();
+      g.moveTo(256, 222); g.lineTo(284, 250); g.lineTo(256, 278); g.lineTo(228, 250);
+      g.closePath();
+      if (isEcho) g.stroke(); else g.fill();
+
     } else if (icon === "securitykey") {
       /* FIDO2 硬體安全金鑰：頂部 USB 接頭 + 切角鑰匙本體 + 電容觸控菱形核心 + 吊飾孔 */
       /* USB 接頭外框與接點刻線 */

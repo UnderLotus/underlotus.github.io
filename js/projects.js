@@ -15,7 +15,7 @@
  *   status  LIVE / ACTIVE / IDLE（會決定狀態點的顏色）
  *   links   github / demo / 其他外連（沒有的欄位留空字串）
  *   landmark 沙盤節點設定（統一測繪底座 + 2D 全息符號投影）：
- *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot | securitykey
+ *     icon      符號類型：roster | signal | fleet | placeprint | rubbing | automation | honeypot | bridge | securitykey
  *     pos       座標 [x, z]（以沙盤中心為原點，地面為 y=0）
  *     holoY     全息板中心懸浮高度（預設 9.0，可微調錯落層次）
  *     scale     縮放（預設 1）
@@ -51,7 +51,7 @@ window.PROJECTS = [
     layer: "surface",
     zh: "《重返未來：1999》兌換碼監控機器人——自動掃描公開來源、透過 LLM 抽取有效序號並去重後發布到 Bluesky。",
     desc: "Monitors public Reverse: 1999 code sources, extracts active codes with an LLM, deduplicates in SQLite, and posts to Bluesky.",
-    tags: ["Python", "SQLite", "Docker", "Bluesky API"],
+    tags: ["Go", "SQLite", "Docker", "Bluesky API"],
     year: "2026",
     status: "ACTIVE",
     links: {
@@ -167,6 +167,27 @@ window.PROJECTS = [
       icon: "honeypot",
       pos: [29, 52],
       holoY: 9.1,
+      clearance: 5.5
+    }
+  },
+  {
+    id: "PRJ-008",
+    slug: "neutron-bridge",
+    title: "Neutron-bridge",
+    layer: "surface",
+    zh: "輕量單一執行檔的 Go 語言 Proton Mail IMAP／SMTP 橋接器——支援 IMAP4rev1、SMTP 路由、限速重試與加密連線狀態。",
+    desc: "Lightweight, single-binary Go IMAP and SMTP bridge for Proton Mail.",
+    tags: ["Go", "IMAP/SMTP", "Docker", "Proton Mail"],
+    year: "2026",
+    status: "ACTIVE",
+    links: {
+      github: "https://github.com/UnderLotus/Neutron-bridge",
+      demo: ""
+    },
+    landmark: {
+      icon: "bridge",
+      pos: [-21, 33],
+      holoY: 8.8,
       clearance: 5.5
     }
   },

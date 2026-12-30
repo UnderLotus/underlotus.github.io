@@ -808,8 +808,7 @@ html[lang="en"] .lede { font-size: 16px; line-height: var(--lh-en); }
     white-space: nowrap;
   }
   .toc-item[data-id="UNMAPPED"] { display: none; }
-  .toc-item.toc-sublevel { display: flex; }
-  .toc-item.toc-sublevel .idx { color: var(--signal); font-weight: 700; }
+  .toc-item.toc-sublevel { display: none; }
 
   .frame i { width: 14px; height: 14px; }
   .frame .tl, .frame .tr { top: calc(314px + env(safe-area-inset-top)); }
